@@ -14,10 +14,11 @@ export function About() {
               Kod yazmayı seven, ürün düşünen bir mühendis.
             </h2>
             <p className="section-lead">
-              Bilgisayar mühendisliği mezunuyum. Self-taught yolculuğumda
-              özellikle <strong>.NET Framework / ASP.NET Core</strong> ve{" "}
-              <strong>Angular</strong> ile modern web teknolojileri üzerine
-              yoğunlaştım. Yeni araçlar öğrenmeyi ve gerçek problemlere çalışan
+              Bilgisayar mühendisliği mezunuyum. Öğrenmeye kendi çabamla
+              devam ederek özellikle{" "}
+              <strong>.NET Framework / ASP.NET Core</strong> ve{" "}
+              <strong>Angular</strong> ile modern web teknolojilerine
+              odaklandım. Yeni araçlar öğrenmeyi ve gerçek problemlere çalışan
               çözümler üretmeyi seviyorum.
             </p>
           </div>
