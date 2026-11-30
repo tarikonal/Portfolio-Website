@@ -1,73 +1,40 @@
-<h2 align="center">
-  Rahul Jha | Portfolio Website<br/>
-  <a href="https://www.rahuljha.info/" target="_blank">rahul jha</a>
-</h2>
-<div align="center">
-  <img alt="Demo" src="./Images/readme_img.png" />
-</div>
+# Tarık Önal — Portfolio
 
-<br/>
+Kişisel portföy sitesi: [tarikonal.com.tr](https://www.tarikonal.com.tr)
 
-<div align="center">
+Vite + React + TypeScript. Statik `dist/` çıktısı Plesk üzerinde çalışır.
 
-![GitHub Repo stars](https://img.shields.io/github/stars/rahuljha4171/Portfolio-Website?color=red&logo=github&style=for-the-badge) &nbsp;
-![GitHub forks](https://img.shields.io/github/forks/rahuljha4171/Portfolio-Website?color=red&logo=github&style=for-the-badge)
+## Geliştirme
 
-</div>
+```bash
+npm install
+npm run dev
+```
 
-You can fork this repo to modify and make changes according to your need. Please give me proper credit by linking back to [Rahuljha4171](https://github.com/rahuljha4171/Portfolio-Website). Thanks in Advance😍!
+## Build
 
-## Built With
+```bash
+npm run build
+```
 
-My personal portfolio website <a href="https://www.rahuljha.info/" target="_blank">rahul jha</a> which features some of my github projects as well as my resume and technical skills.<br/>
+Çıktı: `dist/`
 
-This project is built using these technologies.
+## Plesk otomatik deploy (şifre sohbete yazılmaz)
 
-- React.js
-- CSS3
-- VsCode
-- Vercel
+1. Plesk’te FTP / SFTP hesabı oluşturun (veya mevcut hesabı kullanın).
+2. GitHub repo → **Settings → Secrets and variables → Actions** içinde:
 
-## Features
+| Secret | Örnek |
+| --- | --- |
+| `PLESK_FTP_HOST` | `ftp.tarikonal.com.tr` veya hosting FTP host’u |
+| `PLESK_FTP_USER` | FTP kullanıcı adı |
+| `PLESK_FTP_PASSWORD` | FTP şifresi |
+| `PLESK_FTP_PATH` | Genelde `httpdocs/` veya `httpdocs/www/` |
 
-**Multi-Page Layout**
+3. `main` branch’e push edildiğinde `.github/workflows/deploy-plesk.yml` build alıp `dist/` içeriğini Plesk’e yükler.
 
-**Styled with React-Bootstrap and Css**
+Alternatif: Plesk **Git** özelliği ile repo’yu bağlayıp `npm ci && npm run build` + `dist` publish script’i tanımlayabilirsiniz.
 
-**Fully Responsive**
+## İçerik
 
-**Dark and Light Theme**
-
-## Getting Started
-
-Clone this repository. You will need `node.js` and `git` installed globally on your machine.
-
-## 🛠 Installation and Setup Instructions
-
-1. Installation: `npm install`
-
-2. In the project directory, you can run: `npm start`
-
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
-The page will reload if you make edits.
-
-## Usage Instructions
-
-Open the project folder and Navigate to `/src/components/`. <br/>
-You will find all the components used and you can edit your information accordingly.
-
-### Show your support
-
-<h3 align="center">
-    🔹
-    <a href="https://github.com/rahuljha4171/Portfolio-Website/issues">Report A Bug</a> &nbsp; &nbsp;
-    🔹
-    <a href="https://github.com/rahuljha4171/Portfolio-Website/issues">Request A Feature</a>
-
-</h3>
-
-<p align="center">
-Give a ⭐ if you like this website!
-</p>
-"# Portfolio-Website" 
+Metinler ve projeler `src/data.ts` içindedir. Portre: `public/tarik-onal.jpg`.
