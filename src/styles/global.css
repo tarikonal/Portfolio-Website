@@ -174,7 +174,8 @@ button {
     transform 0.7s ease;
 }
 
-.reveal.is-visible {
+.reveal.is-visible,
+.is-visible .reveal {
   opacity: 1;
   transform: none;
 }
