@@ -464,8 +464,15 @@
   text-underline-offset: 3px;
 }
 
+.contact-layout {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 1rem;
+  align-items: stretch;
+}
+
 .contact-panel {
-  padding: clamp(1.6rem, 4vw, 2.6rem);
+  padding: clamp(1.4rem, 3.5vw, 2.2rem);
   border-radius: 28px;
   border: 1px solid rgba(62, 207, 190, 0.28);
   background:
@@ -474,18 +481,32 @@
     var(--panel);
 }
 
-.contact-actions {
+.contact-social-card {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem 1.4rem;
-  margin-top: 1.75rem;
+  flex-direction: column;
+}
+
+.contact-form-card {
+  border-color: rgba(240, 163, 94, 0.28);
+  scroll-margin-top: calc(var(--nav-h) + 1rem);
+}
+
+.contact-form-lead strong {
+  color: var(--signal);
+  font-weight: 650;
+}
+
+.contact-jump {
+  margin-top: auto;
+  align-self: flex-start;
+  padding-top: 1.5rem;
 }
 
 .social-row {
   display: flex;
   flex-wrap: wrap;
   gap: 0.55rem;
+  margin-top: 1.35rem;
 }
 
 .social {
@@ -503,6 +524,87 @@
   color: var(--mist);
   border-color: rgba(62, 207, 190, 0.4);
   background: var(--signal-dim);
+}
+
+.mail-form {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 1.4rem;
+}
+
+.mail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.field span {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(10, 15, 22, 0.55);
+  color: var(--mist);
+  padding: 0.85rem 1rem;
+  font: inherit;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.field textarea {
+  resize: vertical;
+  min-height: 140px;
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+  color: rgba(143, 160, 181, 0.7);
+}
+
+.field input:focus,
+.field textarea:focus {
+  border-color: rgba(62, 207, 190, 0.55);
+  box-shadow: 0 0 0 3px rgba(62, 207, 190, 0.15);
+}
+
+.hp-field {
+  position: absolute;
+  left: -9999px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem 1rem;
+}
+
+.mail-status {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.mail-status.ok {
+  color: var(--signal);
+}
+
+.mail-status.err {
+  color: #ff8f8f;
 }
 
 .footer {
@@ -526,7 +628,9 @@
 @media (max-width: 960px) {
   .hero-layout,
   .about-grid,
-  .project-grid {
+  .project-grid,
+  .contact-layout,
+  .mail-grid {
     grid-template-columns: 1fr;
   }
 

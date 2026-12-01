@@ -8,7 +8,7 @@ export const roles = [
 export const socials = [
   { label: "GitHub", href: "https://github.com/tarikonal" },
   { label: "LinkedIn", href: "https://www.linkedin.com/in/tarikonal/" },
-  { label: "X", href: "https://twitter.com/tarikonal" },
+  { label: "X", href: "https://x.com/tarikonal" },
   { label: "Instagram", href: "https://www.instagram.com/onal.tarik/" },
   { label: "E-posta", href: "mailto:tarikonal@gmail.com" },
 ];

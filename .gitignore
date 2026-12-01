@@ -9,3 +9,5 @@ _photo_backup.jpg
 .env
 .env.*
 !.env.example
+public/api/smtp-config.php
+dist/api/smtp-config.php

@@ -56,7 +56,7 @@ export function Nav() {
           ))}
           <a
             className="btn btn-primary nav-cta"
-            href="#contact"
+            href="#yazisalim"
             onClick={() => setOpen(false)}
           >
             Yazışalım

@@ -24,6 +24,63 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Write SMTP config into dist
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_ENCRYPTION: ${{ secrets.SMTP_ENCRYPTION }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM }}
+          SMTP_FROM_NAME: ${{ secrets.SMTP_FROM_NAME }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const path = require('path');
+
+          function phpString(value) {
+            return "'" + String(value ?? '')
+              .replace(/\\/g, '\\\\')
+              .replace(/'/g, "\\'") + "'";
+          }
+
+          const host = process.env.SMTP_HOST || '';
+          const user = process.env.SMTP_USER || '';
+          const pass = process.env.SMTP_PASSWORD || '';
+
+          if (!host || !user || !pass) {
+            console.error('SMTP_HOST, SMTP_USER ve SMTP_PASSWORD secret’ları zorunlu.');
+            process.exit(1);
+          }
+
+          const port = Number(process.env.SMTP_PORT || 587);
+          const encryption = (process.env.SMTP_ENCRYPTION || 'tls').toLowerCase();
+          const from = process.env.SMTP_FROM || 'admin@tarikonal.com.tr';
+          const fromName = process.env.SMTP_FROM_NAME || 'Tarık Önal Portföy';
+          const to = process.env.MAIL_TO || 'tarikonal@gmail.com';
+
+          const php = [
+            '<?php',
+            'return [',
+            `  'host' => ${phpString(host)},`,
+            `  'port' => ${Number.isFinite(port) ? port : 587},`,
+            `  'encryption' => ${phpString(encryption)},`,
+            `  'username' => ${phpString(user)},`,
+            `  'password' => ${phpString(pass)},`,
+            `  'from' => ${phpString(from)},`,
+            `  'from_name' => ${phpString(fromName)},`,
+            `  'to' => ${phpString(to)},`,
+            '];',
+            '',
+          ].join('\n');
+
+          const out = path.join('dist', 'api', 'smtp-config.php');
+          fs.mkdirSync(path.dirname(out), { recursive: true });
+          fs.writeFileSync(out, php, 'utf8');
+          console.log('smtp-config.php yazıldı.');
+          NODE
+
       - name: Deploy via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
