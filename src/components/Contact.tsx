@@ -36,7 +36,7 @@ export function Contact() {
       });
 
       const payload = (await response.json().catch(() => null)) as
-        | { ok?: boolean; error?: string }
+        | { ok?: boolean; error?: string; hint?: string }
         | null;
 
       if (!response.ok || !payload?.ok) {
@@ -44,6 +44,7 @@ export function Contact() {
       }
 
       setStatus("ok");
+      setError(payload.hint || "");
       form.reset();
     } catch (err) {
       setStatus("error");
@@ -153,7 +154,8 @@ export function Contact() {
                 </button>
                 {status === "ok" ? (
                   <p className="mail-status ok" role="status">
-                    Teşekkürler — mesajın ulaştı.
+                    Teşekkürler — sunucu mesajı kabul etti.
+                    {error ? ` ${error}` : " Gmail Spam ve admin@ webmail’i kontrol et."}
                   </p>
                 ) : null}
                 {status === "error" ? (

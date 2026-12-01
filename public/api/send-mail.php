@@ -89,11 +89,35 @@ $username = (string)($config['username'] ?? '');
 $password = (string)($config['password'] ?? '');
 $from = (string)($config['from'] ?? 'admin@tarikonal.com.tr');
 $fromName = (string)($config['from_name'] ?? 'Tarık Önal Portföy');
-$to = (string)($config['to'] ?? 'tarikonal@gmail.com');
+$toPrimary = (string)($config['to'] ?? 'tarikonal@gmail.com');
+$toCopy = (string)($config['to_copy'] ?? 'admin@tarikonal.com.tr');
 
-if ($host === '' || $username === '' || $password === '') {
+$recipients = [];
+foreach ([$toPrimary, $toCopy] as $addr) {
+    $addr = strtolower(trim($addr));
+    if ($addr !== '' && filter_var($addr, FILTER_VALIDATE_EMAIL) && !in_array($addr, $recipients, true)) {
+        $recipients[] = $addr;
+    }
+}
+
+if ($recipients === []) {
     http_response_code(500);
-    echo json_encode(['ok' => false, 'error' => 'SMTP bilgileri eksik.']);
+    echo json_encode(['ok' => false, 'error' => 'Alıcı e-posta yapılandırılmamış.']);
+    exit;
+}
+
+$isLocal = in_array(strtolower($host), ['localhost', '127.0.0.1', '::1'], true);
+$needsAuth = !($isLocal && ($encryption === 'none' || $encryption === ''));
+
+if ($host === '') {
+    http_response_code(500);
+    echo json_encode(['ok' => false, 'error' => 'SMTP host eksik.']);
+    exit;
+}
+
+if ($needsAuth && ($username === '' || $password === '')) {
+    http_response_code(500);
+    echo json_encode(['ok' => false, 'error' => 'SMTP kullanıcı/şifre eksik.']);
     exit;
 }
 
@@ -115,22 +139,58 @@ try {
         'encryption' => $encryption,
         'username' => $username,
         'password' => $password,
+        'needs_auth' => $needsAuth,
         'from' => $from,
         'from_name' => $fromName,
-        'to' => $to,
+        'recipients' => $recipients,
         'reply_to' => $email,
         'reply_to_name' => $safeName,
         'subject' => $mailSubject,
         'body' => $bodyText,
     ]);
 
-    echo json_encode(['ok' => true]);
+    appendMailLog([
+        'at' => date('c'),
+        'ok' => true,
+        'ip' => $ip,
+        'from_visitor' => $email,
+        'subject' => $safeSubject,
+        'recipients' => $recipients,
+        'smtp_host' => $host,
+        'smtp_port' => $port,
+    ]);
+
+    echo json_encode([
+        'ok' => true,
+        'delivered_to' => $recipients,
+        'hint' => 'SMTP kabul etti. Gmail Spam klasörünü ve admin@ webmail kutusunu kontrol edin.',
+    ]);
 } catch (Throwable $e) {
+    appendMailLog([
+        'at' => date('c'),
+        'ok' => false,
+        'ip' => $ip,
+        'from_visitor' => $email,
+        'subject' => $safeSubject,
+        'error' => $e->getMessage(),
+        'smtp_host' => $host,
+        'smtp_port' => $port,
+    ]);
+
     http_response_code(500);
     echo json_encode([
         'ok' => false,
         'error' => 'SMTP gönderimi başarısız. Ayarları kontrol edin.',
     ]);
+}
+
+/**
+ * @param array<string, mixed> $row
+ */
+function appendMailLog(array $row): void
+{
+    $file = __DIR__ . '/mail-log.jsonl';
+    file_put_contents($file, json_encode($row, JSON_UNESCAPED_UNICODE) . "\n", FILE_APPEND | LOCK_EX);
 }
 
 /**
@@ -140,9 +200,10 @@ try {
  *   encryption: string,
  *   username: string,
  *   password: string,
+ *   needs_auth: bool,
  *   from: string,
  *   from_name: string,
- *   to: string,
+ *   recipients: list<string>,
  *   reply_to: string,
  *   reply_to_name: string,
  *   subject: string,
@@ -183,18 +244,22 @@ function sendSmtpMail(array $opts): void
         smtpCommand($socket, "EHLO {$ehloHost}", [250]);
     }
 
-    smtpCommand($socket, 'AUTH LOGIN', [334]);
-    smtpCommand($socket, base64_encode($opts['username']), [334]);
-    smtpCommand($socket, base64_encode($opts['password']), [235]);
+    if ($opts['needs_auth']) {
+        smtpCommand($socket, 'AUTH LOGIN', [334]);
+        smtpCommand($socket, base64_encode($opts['username']), [334]);
+        smtpCommand($socket, base64_encode($opts['password']), [235]);
+    }
 
     smtpCommand($socket, 'MAIL FROM:<' . $opts['from'] . '>', [250]);
-    smtpCommand($socket, 'RCPT TO:<' . $opts['to'] . '>', [250, 251]);
+    foreach ($opts['recipients'] as $rcpt) {
+        smtpCommand($socket, 'RCPT TO:<' . $rcpt . '>', [250, 251]);
+    }
     smtpCommand($socket, 'DATA', [354]);
 
     $headers = [
         'Date: ' . date('r'),
         'From: ' . smtpEncodeAddress($opts['from_name'], $opts['from']),
-        'To: ' . $opts['to'],
+        'To: ' . implode(', ', $opts['recipients']),
         'Reply-To: ' . smtpEncodeAddress($opts['reply_to_name'], $opts['reply_to']),
         'Subject: ' . smtpEncodeHeader($opts['subject']),
         'MIME-Version: 1.0',

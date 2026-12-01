@@ -12,4 +12,5 @@ return [
     'from' => 'admin@tarikonal.com.tr',
     'from_name' => 'Tarık Önal Portföy',
     'to' => 'tarikonal@gmail.com',
+    'to_copy' => 'admin@tarikonal.com.tr',
 ];

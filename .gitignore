@@ -11,3 +11,5 @@ _photo_backup.jpg
 !.env.example
 public/api/smtp-config.php
 dist/api/smtp-config.php
+public/api/mail-log.jsonl
+dist/api/mail-log.jsonl

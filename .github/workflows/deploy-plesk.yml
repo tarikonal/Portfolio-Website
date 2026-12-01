@@ -59,6 +59,7 @@ jobs:
           const from = process.env.SMTP_FROM || 'admin@tarikonal.com.tr';
           const fromName = process.env.SMTP_FROM_NAME || 'Tarık Önal Portföy';
           const to = process.env.MAIL_TO || 'tarikonal@gmail.com';
+          const toCopy = process.env.MAIL_TO_COPY || 'admin@tarikonal.com.tr';
 
           const php = [
             '<?php',
@@ -71,6 +72,7 @@ jobs:
             `  'from' => ${phpString(from)},`,
             `  'from_name' => ${phpString(fromName)},`,
             `  'to' => ${phpString(to)},`,
+            `  'to_copy' => ${phpString(toCopy)},`,
             '];',
             '',
           ].join('\n');
